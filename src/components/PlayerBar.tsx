@@ -1,4 +1,4 @@
-import { Play, Pause, SkipBack, SkipForward, Volume2 } from 'lucide-react';
+import { Play, Pause, SkipBack, SkipForward, Volume2, Shuffle } from 'lucide-react';
 import { usePlayerStore } from '../store/usePlayerStore';
 
 function formatTime(seconds: number) {
@@ -18,7 +18,8 @@ export const PlayerBar = () => {
     volume, 
     setVolume,
     progress,
-    duration
+    duration,
+    shuffleQueue
   } = usePlayerStore();
 
   if (!currentTrack) return null;
@@ -41,6 +42,9 @@ export const PlayerBar = () => {
       {/* Controls */}
       <div className="flex flex-col items-center gap-2 w-1/3">
         <div className="flex items-center gap-6">
+          <button onClick={shuffleQueue} className="text-zinc-400 hover:text-white transition">
+            <Shuffle size={20} />
+          </button>
           <button onClick={playPrevious} className="text-zinc-400 hover:text-white transition">
             <SkipBack size={20} />
           </button>

@@ -1,6 +1,6 @@
 import ReactPlayer from 'react-player/youtube';
 import { usePlayerStore } from '../store/usePlayerStore';
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 
 export const HiddenPlayer = () => {
   const { 

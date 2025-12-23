@@ -7,6 +7,8 @@ interface PlayerState {
   queue: Track[];
   queueIndex: number;
   volume: number;
+  progress: number;
+  duration: number;
   
   play: (track?: Track) => void;
   pause: () => void;
@@ -15,6 +17,9 @@ interface PlayerState {
   playNext: () => void;
   playPrevious: () => void;
   setVolume: (volume: number) => void;
+  setProgress: (progress: number) => void;
+  setDuration: (duration: number) => void;
+  shuffleQueue: () => void;
 }
 
 export const usePlayerStore = create<PlayerState>((set, get) => ({
@@ -23,6 +28,8 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   queue: [],
   queueIndex: -1,
   volume: 0.8,
+  progress: 0,
+  duration: 0,
 
   play: (track) => {
     if (track) {
@@ -69,5 +76,33 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   
   setVolume: (volume) => set({ volume }),
   setProgress: (progress) => set({ progress }),
-  setDuration: (duration) => set({ duration })
+  setDuration: (duration) => set({ duration }),
+  
+  shuffleQueue: () => {
+    const { queue, queueIndex } = get();
+    if (queue.length <= 1) return;
+    
+    if (queueIndex < 0) {
+      const shuffled = [...queue];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      set({ queue: shuffled });
+      return;
+    }
+    
+    const current = queue[queueIndex];
+    const remaining = queue.filter((_, idx) => idx !== queueIndex);
+    for (let i = remaining.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [remaining[i], remaining[j]] = [remaining[j], remaining[i]];
+    }
+    
+    const before = remaining.slice(0, Math.min(queueIndex, remaining.length));
+    const after = remaining.slice(Math.min(queueIndex, remaining.length));
+    const newQueue = [...before, current, ...after];
+    
+    set({ queue: newQueue });
+  }
 }));
